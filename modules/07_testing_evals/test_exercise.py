@@ -29,11 +29,8 @@ have configured):
 from typing import Annotated, TypedDict
 import os
 import sys
-from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from common.llm import get_chat_model
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage

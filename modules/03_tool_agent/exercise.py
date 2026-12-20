@@ -13,10 +13,6 @@ from langgraph.graph import StateGraph, START, END
 from langchain_core.tools import tool
 from langchain_core.messages import HumanMessage, ToolMessage
 from typing import Annotated, TypedDict
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from common.llm import get_chat_model
 

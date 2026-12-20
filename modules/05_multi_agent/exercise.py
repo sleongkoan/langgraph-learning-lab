@@ -11,10 +11,6 @@ Run with:
     .venv\\Scripts\\python.exe modules\\05_multi_agent\\exercise.py
 """
 from typing import Annotated, TypedDict
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from common.llm import get_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage

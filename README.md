@@ -41,9 +41,11 @@ python -m venv .venv
 # source .venv/bin/activate     # macOS/Linux
 
 pip install -r requirements.txt
+python -m pip install -e .
 ```
 
-Run any module directly, e.g.:
+The editable install makes the shared `common` package available when running
+exercises directly. Run any module, e.g.:
 
 ```
 .venv\Scripts\python.exe modules\01_langchain_basics\exercise.py

@@ -22,10 +22,6 @@ Then, in another terminal:
     curl http://127.0.0.1:8000/threads/demo/history
 """
 from typing import Annotated, TypedDict
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from common.llm import get_chat_model
 from fastapi import FastAPI
@@ -73,12 +69,13 @@ class ChatRequest(BaseModel):
                           request belongs to (see module 4).
       message: str    -- the user's message text.
     """
-    pass
+    thread_id: str
+    message: str
 
 
 class ChatResponse(BaseModel):
     """TODO: add one field: reply: str."""
-    pass
+    reply: str
 
 
 # ---------------------------------------------------------------------------
@@ -105,7 +102,10 @@ def chat(request: ChatRequest):
     that thread without the caller resending it -- exactly like module 4,
     just reachable over HTTP now instead of from a Python script.
     """
-    raise NotImplementedError
+    config = {"configurable": {"thread_id": request.thread_id}}
+    result = GRAPH.invoke(
+        {"messages": [HumanMessage(content=request.message)]}, config=config)
+    return ChatResponse(reply=result["messages"][-1].content)
 
 
 @app.get("/threads/{thread_id}/history")
@@ -118,7 +118,12 @@ def history(thread_id: str):
        return the raw LangChain message objects, they're not JSON
        serializable as-is. Use message.type ("human"/"ai"/"tool") for role.
     """
-    raise NotImplementedError
+    config = {"configurable": {"thread_id": thread_id}}
+    state = GRAPH.get_state(config)
+    return [
+        {"role": message.type, "content": message.content}
+        for message in state.values["messages"]
+    ]
 
 
 if __name__ == "__main__":
