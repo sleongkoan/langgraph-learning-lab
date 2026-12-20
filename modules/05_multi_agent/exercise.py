@@ -10,13 +10,13 @@ any number of parent graphs.
 Run with:
     python modules/05_multi_agent/exercise.py
 """
+from langgraph.graph.message import add_messages
+from langgraph.graph import StateGraph, START, END
+from langchain_core.tools import tool
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from typing import Annotated, TypedDict
 
 from common.llm import get_chat_model
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
-from langchain_core.tools import tool
-from langgraph.graph import StateGraph, START, END
-from langgraph.graph.message import add_messages
 
 
 class AgentState(TypedDict):
@@ -56,7 +56,8 @@ def math_tools_node(state: AgentState) -> dict:
     for call in getattr(last, "tool_calls", []):
         fn = MATH_TOOLS_BY_NAME[call["name"]]
         result = fn.invoke(call["args"])
-        results.append(ToolMessage(content=str(result), tool_call_id=call["id"]))
+        results.append(ToolMessage(content=str(
+            result), tool_call_id=call["id"]))
     return {"messages": results}
 
 
@@ -70,7 +71,8 @@ def build_math_agent():
     graph.add_node("agent", math_agent_node)
     graph.add_node("tools", math_tools_node)
     graph.add_edge(START, "agent")
-    graph.add_conditional_edges("agent", math_should_continue, {"continue": "tools", "end": END})
+    graph.add_conditional_edges("agent", math_should_continue, {
+                                "continue": "tools", "end": END})
     graph.add_edge("tools", "agent")
     return graph.compile()
 
@@ -129,12 +131,24 @@ def supervisor_node(state: SupervisorState) -> dict:
        The routing decision is bookkeeping, not something the user should
        see appended to the conversation.
     """
-    raise NotImplementedError
+    latest_question = state["messages"][-1].content
+    model = get_chat_model()
+    response = model.invoke([
+        SystemMessage(content="You are a router. Reply with exactly one "
+                      "word: 'math' if the user's question "
+                      "requires a calculation, otherwise "
+                      "'general'. Output only that one word."),
+        HumanMessage(content=latest_question)
+    ])
+    decision = response.content.strip().lower()
+    if decision != "math":
+        decision = "general"
+    return {"next": decision}
 
 
 def route_to_worker(state: SupervisorState) -> str:
     """TODO: return state["next"] -- this is what add_conditional_edges will look up."""
-    raise NotImplementedError
+    return state["next"]
 
 
 def build_supervisor_graph():
@@ -150,12 +164,24 @@ def build_supervisor_graph():
     7. "math" -> END, "general" -> END
     8. Compile and return.
     """
-    raise NotImplementedError
+    state_graph = StateGraph(SupervisorState)
+    state_graph.add_node("supervisor", supervisor_node)
+    state_graph.add_node("math", MATH_AGENT)
+    state_graph.add_node("general", GENERAL_AGENT)
+    state_graph.add_edge(START, "supervisor")
+    state_graph.add_conditional_edges("supervisor", route_to_worker, {
+        "math": "math",
+        "general": "general"
+    })
+    state_graph.add_edge("math", END)
+    state_graph.add_edge("general", END)
+    return state_graph.compile()
 
 
 def ask(question: str):
     app = build_supervisor_graph()
-    result = app.invoke({"messages": [HumanMessage(content=question)], "next": ""})
+    result = app.invoke(
+        {"messages": [HumanMessage(content=question)], "next": ""})
     print(f"routed to: {result['next']}")
     print(f"answer: {result['messages'][-1].content}")
 
