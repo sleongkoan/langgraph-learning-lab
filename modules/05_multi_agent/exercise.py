@@ -8,7 +8,7 @@ you build a worker once (e.g. the module 3 tool-agent), then wire it into
 any number of parent graphs.
 
 Run with:
-    .venv\\Scripts\\python.exe modules\\05_multi_agent\\exercise.py
+    python modules/05_multi_agent/exercise.py
 """
 from typing import Annotated, TypedDict
 

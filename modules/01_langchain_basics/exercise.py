@@ -5,7 +5,7 @@ Goal: get comfortable with ChatModel, Messages, PromptTemplate, and basic
 tool-calling -- the vocabulary everything later (LangGraph, agents) is built on.
 
 Run with:
-    .venv\\Scripts\\python.exe modules\\01_langchain_basics\\exercise.py
+    python modules/01_langchain_basics/exercise.py
 
 Fill in each TODO. Nothing here needs LangGraph yet.
 

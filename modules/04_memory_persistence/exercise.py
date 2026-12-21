@@ -6,7 +6,7 @@ the way a real chat-based agent needs to across multiple user turns, without
 the caller resending the whole history every time.
 
 Run with:
-    .venv\\Scripts\\python.exe modules\\04_memory_persistence\\exercise.py
+    python modules/04_memory_persistence/exercise.py
 """
 from langgraph.graph.message import add_messages
 from langgraph.graph import StateGraph, START, END

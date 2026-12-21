@@ -36,19 +36,25 @@ for how to get unstuck without just reading a solution file.
 ## Setup
 
 ```
-python -m venv .venv
-.venv\Scripts\Activate.ps1      # PowerShell
-# source .venv/bin/activate     # macOS/Linux
+# macOS / Linux
+python3 -m venv .venv
+source .venv/bin/activate
 
-pip install -r requirements.txt
+# Windows PowerShell: create the venv with `python -m venv .venv`
+# .venv\Scripts\Activate.ps1
+# Windows Command Prompt: create the venv with `python -m venv .venv`
+# .venv\Scripts\activate.bat
+
+python -m pip install -r requirements.txt
 python -m pip install -e .
 ```
 
 The editable install makes the shared `common` package available when running
-exercises directly. Run any module, e.g.:
+exercises directly. From the repository root, run any module after activating
+the virtual environment, e.g.:
 
 ```
-.venv\Scripts\python.exe modules\01_langchain_basics\exercise.py
+python modules/01_langchain_basics/exercise.py
 ```
 
 ## How to use this repo

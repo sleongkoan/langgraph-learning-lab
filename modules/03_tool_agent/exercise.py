@@ -6,7 +6,7 @@ a tool-execution node, and a cycle that routes back to the model until it's
 done. This is the pattern almost every real "agent" is built from underneath.
 
 Run with:
-    .venv\\Scripts\\python.exe modules\\03_tool_agent\\exercise.py
+    python modules/03_tool_agent/exercise.py
 """
 from langgraph.graph.message import add_messages
 from langgraph.graph import StateGraph, START, END

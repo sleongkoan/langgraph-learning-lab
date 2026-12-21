@@ -8,16 +8,16 @@ keep per-conversation state across separate requests the same way module 4's
 checkpointer kept it across separate invoke() calls.
 
 Run with:
-    .venv\\Scripts\\python.exe modules\\06_api_service\\exercise.py
+    python modules/06_api_service/exercise.py
 
 Then, in another terminal:
-    curl -X POST http://127.0.0.1:8000/chat ^
-         -H "Content-Type: application/json" ^
-         -d "{\"thread_id\": \"demo\", \"message\": \"My name is Sam.\"}"
+    curl -X POST http://127.0.0.1:8000/chat \
+         -H "Content-Type: application/json" \
+         -d '{"thread_id": "demo", "message": "My name is Sam."}'
 
-    curl -X POST http://127.0.0.1:8000/chat ^
-         -H "Content-Type: application/json" ^
-         -d "{\"thread_id\": \"demo\", \"message\": \"What is my name?\"}"
+    curl -X POST http://127.0.0.1:8000/chat \
+         -H "Content-Type: application/json" \
+         -d '{"thread_id": "demo", "message": "What is my name?"}'
 
     curl http://127.0.0.1:8000/threads/demo/history
 """

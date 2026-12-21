@@ -5,7 +5,7 @@ Goal: understand StateGraph -- state schema, nodes, edges, conditional routing,
 and reducers. This is the actual orchestration layer this course is about.
 
 Run with:
-    .venv\\Scripts\\python.exe modules\\02_langgraph_basics\\exercise.py
+    python modules/02_langgraph_basics/exercise.py
 """
 from langgraph.graph.message import add_messages
 from langgraph.graph import StateGraph, START, END

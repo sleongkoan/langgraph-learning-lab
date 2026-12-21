@@ -19,12 +19,19 @@ The agent under test below is given, fully working -- your job in this
 module is to write the tests, not the agent.
 
 Run with:
-    .venv\\Scripts\\python.exe -m pytest modules\\07_testing_evals\\test_exercise.py -v
+    python -m pytest modules/07_testing_evals/test_exercise.py -v
 
 Run the real-model eval too (costs a call to whatever MODEL_PROVIDER you
 have configured):
+    RUN_LLM_EVALS=1 python -m pytest modules/07_testing_evals/test_exercise.py -v
+
+In PowerShell:
+    $env:RUN_LLM_EVALS = "1"
+    python -m pytest modules/07_testing_evals/test_exercise.py -v
+
+In Windows Command Prompt:
     set RUN_LLM_EVALS=1
-    .venv\\Scripts\\python.exe -m pytest modules\\07_testing_evals\\test_exercise.py -v
+    python -m pytest modules/07_testing_evals/test_exercise.py -v
 """
 from typing import Annotated, TypedDict
 import os
@@ -177,7 +184,7 @@ def test_agent_graph_with_stub_model(monkeypatch):
 
 # ---------------------------------------------------------------------------
 # Part 3: an eval -- calls your REAL configured model, checked loosely.
-# Skipped by default: set RUN_LLM_EVALS=1 to opt in. Evals are slower, may
+# Skipped by default: set RUN_LLM_EVALS to 1 to opt in. Evals are slower, may
 # cost money/quota depending on your provider, and aren't fully
 # deterministic -- that's normal for evals, unlike the unit tests above.
 # ---------------------------------------------------------------------------
