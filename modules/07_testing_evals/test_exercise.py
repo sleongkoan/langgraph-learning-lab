@@ -70,7 +70,8 @@ def call_tools(state: AgentState) -> dict:
     for call in getattr(last_message, "tool_calls", []):
         tool_fn = TOOLS_BY_NAME[call["name"]]
         result = tool_fn.invoke(call["args"])
-        tool_messages.append(ToolMessage(content=str(result), tool_call_id=call["id"]))
+        tool_messages.append(ToolMessage(
+            content=str(result), tool_call_id=call["id"]))
     return {"messages": tool_messages}
 
 
@@ -90,7 +91,8 @@ def build_agent_graph():
     graph.add_node("agent", call_agent)
     graph.add_node("tools", call_tools)
     graph.add_edge(START, "agent")
-    graph.add_conditional_edges("agent", should_continue, {"continue": "tools", "end": END})
+    graph.add_conditional_edges("agent", should_continue, {
+                                "continue": "tools", "end": END})
     graph.add_edge("tools", "agent")
     return graph.compile()
 
@@ -124,7 +126,12 @@ def test_should_continue_true_when_tool_calls_present():
         ])
     Assert should_continue(state) == "continue".
     """
-    raise NotImplementedError
+    state = AgentState(messages=[
+        AIMessage(content="", tool_calls=[
+            {"name": "add", "args": {"a": 1, "b": 2}, "id": "call_1"}
+        ])
+    ])
+    assert should_continue(state) == "continue"
 
 
 def test_should_continue_false_when_no_tool_calls():
@@ -132,7 +139,10 @@ def test_should_continue_false_when_no_tool_calls():
     TODO: same idea, but the last message has no tool calls (a plain
     AIMessage(content="some answer")). Assert should_continue(state) == "end".
     """
-    raise NotImplementedError
+    state = AgentState(messages=[
+        AIMessage(content="some answer")
+    ])
+    assert should_continue(state) == "end"
 
 
 def test_call_tools_executes_and_wraps_result():
@@ -151,12 +161,22 @@ def test_call_tools_executes_and_wraps_result():
     result back -- you just need to construct the AIMessage it would have
     produced.
     """
-    raise NotImplementedError
-
+    state = AgentState(messages=[
+        AIMessage(content="", tool_calls=[
+            {"name": "add", "args": {"a": 2, "b": 3}, "id": "call_1"}
+        ])
+    ])
+    result = call_tools(state)
+    assert len(result["messages"]) == 1
+    tool_message = result["messages"][0]
+    assert isinstance(tool_message, ToolMessage)
+    assert tool_message.content == "5"
+    assert tool_message.tool_call_id == "call_1"
 
 # ---------------------------------------------------------------------------
 # Part 2: test the full graph with a stub model (fast, deterministic, free)
 # ---------------------------------------------------------------------------
+
 
 def test_agent_graph_with_stub_model(monkeypatch):
     """
@@ -179,8 +199,20 @@ def test_agent_graph_with_stub_model(monkeypatch):
     gives the exact same result every time -- regardless of which real
     MODEL_PROVIDER a developer has configured locally.
     """
-    raise NotImplementedError
-
+    stub_model = StubChatModel([
+        AIMessage(content="", tool_calls=[
+            {"name": "add", "args": {"a": 2, "b": 3}, "id": "call_1"}
+        ]),
+        AIMessage(content="The answer is 5.")
+    ])
+    monkeypatch.setattr(
+        sys.modules[__name__], "get_chat_model", lambda: stub_model)
+    app = build_agent_graph()
+    response = app.invoke(
+        {"messages": [HumanMessage(content="What is 2 + 3?")]})
+    final_message = response["messages"][-1]
+    assert final_message.content == "The answer is 5."
+    assert len(response["messages"]) == 4
 
 # ---------------------------------------------------------------------------
 # Part 3: an eval -- calls your REAL configured model, checked loosely.
@@ -188,6 +220,7 @@ def test_agent_graph_with_stub_model(monkeypatch):
 # cost money/quota depending on your provider, and aren't fully
 # deterministic -- that's normal for evals, unlike the unit tests above.
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.skipif(
     os.environ.get("RUN_LLM_EVALS") != "1",
@@ -203,7 +236,11 @@ def test_agent_eval_real_model():
        content. Exact wording from a real model varies; evals check
        properties, not transcripts.
     """
-    raise NotImplementedError
+    app = build_agent_graph()
+    response = app.invoke(
+        {"messages": [HumanMessage(content="What is 12 + 30?")]})
+    final_message = response["messages"][-1]
+    assert "42" in final_message.content
 
 
 if __name__ == "__main__":
