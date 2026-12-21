@@ -69,13 +69,12 @@ class ChatRequest(BaseModel):
                           request belongs to (see module 4).
       message: str    -- the user's message text.
     """
-    thread_id: str
-    message: str
+    pass
 
 
 class ChatResponse(BaseModel):
     """TODO: add one field: reply: str."""
-    reply: str
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -102,10 +101,7 @@ def chat(request: ChatRequest):
     that thread without the caller resending it -- exactly like module 4,
     just reachable over HTTP now instead of from a Python script.
     """
-    config = {"configurable": {"thread_id": request.thread_id}}
-    result = GRAPH.invoke(
-        {"messages": [HumanMessage(content=request.message)]}, config=config)
-    return ChatResponse(reply=result["messages"][-1].content)
+    raise NotImplementedError
 
 
 @app.get("/threads/{thread_id}/history")
@@ -118,12 +114,7 @@ def history(thread_id: str):
        return the raw LangChain message objects, they're not JSON
        serializable as-is. Use message.type ("human"/"ai"/"tool") for role.
     """
-    config = {"configurable": {"thread_id": thread_id}}
-    state = GRAPH.get_state(config)
-    return [
-        {"role": message.type, "content": message.content}
-        for message in state.values["messages"]
-    ]
+    raise NotImplementedError
 
 
 if __name__ == "__main__":
